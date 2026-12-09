@@ -89,15 +89,37 @@ object PhoneOverlay {
 			graphics.drawString(Minecraft.getInstance().font, PhoneRelay.activeFriend?.take(10).orEmpty(), x + 12, y + 62, color(0xFFFFFFFF.toInt()), false)
 			graphics.drawString(Minecraft.getInstance().font, "Voice call", x + 12, y + 74, color(0xFFB7C7E5.toInt()), false)
 		} else {
-			graphics.fill(x + 7, y + 33, x + 71, y + 34, color(0xFF2A3D57.toInt()))
-			graphics.drawString(Minecraft.getInstance().font, PhoneRelay.connectionState.take(10), x + 8, y + 40, color(0xFFCEE0FF.toInt()), false)
-			graphics.fill(x + 6, y + 52, x + 72, y + 116, color(0xFF243451.toInt()))
-			graphics.drawString(Minecraft.getInstance().font, "FaceTime", x + 10, y + 58, color(0xFFFFFFFF.toInt()), false)
-			graphics.drawString(Minecraft.getInstance().font, "${PhoneRelay.friends.count { it.online }} online", x + 12, y + 72, color(0xFFB7C7E5.toInt()), false)
+			graphics.fill(x + 4, y + 30, x + 74, y + 140, color(0xFF121D31.toInt()))
+			val status = when {
+				PhoneRelay.connectionState.equals("Connected", ignoreCase = true) -> "Connected"
+				PhoneRelay.connectionState.startsWith("Connecting", ignoreCase = true) -> "Connecting"
+				else -> "Offline"
+			}
+			graphics.drawString(Minecraft.getInstance().font, status, x + 8, y + 35, color(0xFFCEE0FF.toInt()), false)
+			graphics.fill(x + 7, y + 47, x + 71, y + 48, color(0xFF2A3D57.toInt()))
+			val appColors = intArrayOf(
+				0xFF558DEB.toInt(), 0xFF35C768.toInt(), 0xFF36B7D9.toInt(), 0xFF9B6BE6.toInt(),
+				0xFFF29F38.toInt(), 0xFF4A8CE3.toInt(), 0xFF626A7A.toInt(), 0xFF36B7D9.toInt()
+			)
+			appColors.forEachIndexed { index, appColor ->
+				val column = index % 4
+				val row = index / 4
+				val iconX = x + 9 + column * 15
+				val iconY = y + 54 + row * 26
+				graphics.fill(iconX, iconY, iconX + 12, iconY + 12, color(appColor))
+				graphics.fill(iconX + 4, iconY + 3, iconX + 8, iconY + 9, color(0xFFFFFFFF.toInt()))
+			}
+			graphics.fill(x + 7, y + 109, x + 71, y + 110, color(0xFF2A3D57.toInt()))
+			listOf(0xFF3769C5, 0xFF34C759, 0xFF30D158).forEachIndexed { index, appColor ->
+				val iconX = x + 13 + index * 21
+				graphics.fill(iconX, y + 117, iconX + 15, y + 132, color(appColor.toInt()))
+				graphics.fill(iconX + 5, y + 121, iconX + 10, y + 128, color(0xFFFFFFFF.toInt()))
+			}
 		}
-		graphics.fill(x + 7, y + 119, x + 71, y + 120, color(0xFF60708A.toInt()))
-		val buttonColor = if (PhoneRelay.activeCallId != null) 0xFFFF453A.toInt() else 0xFF34C759.toInt()
-		graphics.fill(x + 26, y + 124, x + 52, y + 136, color(buttonColor))
+		if (PhoneRelay.activeCallId != null) {
+			graphics.fill(x + 31, y + 119, x + 47, y + 135, color(0xFFFF453A.toInt()))
+			graphics.drawString(Minecraft.getInstance().font, "×", x + 36, y + 122, color(0xFFFFFFFF.toInt()), false)
+		}
 		graphics.fill(x + 27, y + 142, x + 51, y + 144, color(0xFFFFFFFF.toInt()))
 	}
 }

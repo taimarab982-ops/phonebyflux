@@ -7,7 +7,6 @@ import net.minecraft.client.input.CharacterEvent
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.Identifier
 import org.lwjgl.glfw.GLFW
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -34,6 +33,7 @@ class IosPhoneScreen : Screen(Component.literal("Phone")) {
 
 	private val phoneWidth = 260
 	private val phoneHeight = 440
+	private var uiScale = 1f
 	private var app = App.HOME
 	private var inputTarget = InputTarget.NONE
 	private var friendDraft = ""
@@ -57,55 +57,37 @@ class IosPhoneScreen : Screen(Component.literal("Phone")) {
 	override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float) {
 		graphics.fill(0, 0, width, height, 0x70080C18.toInt())
 
-		val x = (width - phoneWidth) / 2
-		val y = (height - phoneHeight) / 2
-		graphics.fill(x - 4, y - 4, x + phoneWidth + 4, y + phoneHeight + 4, 0xFF9B0000.toInt())
-		graphics.fill(x, y, x + phoneWidth, y + phoneHeight, 0xFF050505.toInt())
-		graphics.fill(x + 4, y + 4, x + phoneWidth - 4, y + phoneHeight - 4, 0xFF111827.toInt())
-		if (PhoneRelay.activeCallId == null && PhoneRelay.incomingInvite == null) {
-			if (app == App.HOME) {
-				drawReference(graphics, x + 4, y + 4, phoneWidth - 8, phoneHeight - 8)
-			} else {
+		uiScale = minOf(1f, (width - 24f) / phoneWidth, (height - 24f) / phoneHeight).coerceAtLeast(0.1f)
+		graphics.pose().pushMatrix()
+		try {
+			graphics.pose().translate(width / 2f, height / 2f)
+			graphics.pose().scale(uiScale, uiScale)
+			graphics.pose().translate(-width / 2f, -height / 2f)
+
+			val x = (width - phoneWidth) / 2
+			val y = (height - phoneHeight) / 2
+			graphics.fill(x - 4, y - 4, x + phoneWidth + 4, y + phoneHeight + 4, 0xFF9B0000.toInt())
+			graphics.fill(x, y, x + phoneWidth, y + phoneHeight, 0xFF050505.toInt())
+			graphics.fill(x + 4, y + 4, x + phoneWidth - 4, y + phoneHeight - 4, 0xFF111827.toInt())
+			if (PhoneRelay.incomingInvite != null) {
+				app = App.PHONE
+				drawLiveCallWallpaper(graphics, x, y)
+				renderStatusBar(graphics, x, y)
+				renderPhone(graphics, x, y)
+			} else if (PhoneRelay.activeCallId == null) {
 				drawWallpaper(graphics, x, y)
 				renderStatusBar(graphics, x, y)
-				renderApp(graphics, x, y)
-			}
-		} else {
-			drawLiveCallWallpaper(graphics, x, y)
-			renderStatusBar(graphics, x, y)
-			if (PhoneRelay.incomingInvite != null) {
-				renderApp(graphics, x, y)
+				if (app == App.HOME) renderHome(graphics, x, y) else renderApp(graphics, x, y)
 			} else {
+				drawLiveCallWallpaper(graphics, x, y)
+				renderStatusBar(graphics, x, y)
 				app = App.FACETIME
 				renderApp(graphics, x, y)
 			}
+			graphics.fill(x + phoneWidth / 2 - 26, y + phoneHeight - 18, x + phoneWidth / 2 + 26, y + phoneHeight - 14, 0xFFFFFFFF.toInt())
+		} finally {
+			graphics.pose().popMatrix()
 		}
-		graphics.fill(x + phoneWidth / 2 - 26, y + phoneHeight - 18, x + phoneWidth / 2 + 26, y + phoneHeight - 14, 0xFFFFFFFF.toInt())
-	}
-
-	private fun drawReference(graphics: GuiGraphics, x: Int, y: Int, width: Int, height: Int) {
-		val index = when {
-			PhoneRelay.incomingInvite != null -> 8
-			PhoneRelay.activeCallId != null && PhoneRelay.activeVideoCall -> 6
-			PhoneRelay.activeCallId != null -> 5
-			app == App.SNAKE -> 1
-			app == App.FACETIME -> 4
-			app == App.PHONE -> 2
-			app == App.MESSAGES -> 3
-			else -> 0
-		}
-		val texture = Identifier.fromNamespaceAndPath("phonebyflux", "textures/reference/reference_$index.png")
-		graphics.blit(
-			texture,
-			x,
-			y,
-			width,
-			height,
-			0f,
-			0f,
-			1f,
-			1f
-		)
 	}
 
 	private fun drawWallpaper(graphics: GuiGraphics, x: Int, y: Int) {
@@ -151,8 +133,8 @@ class IosPhoneScreen : Screen(Component.literal("Phone")) {
 		apps.forEachIndexed { index, item ->
 			val column = index % 4
 			val row = index / 4
-			val tileX = x + 18 + column * 58
-			val tileY = y + 112 + row * 88
+			val tileX = x + 15 + column * 60
+			val tileY = y + 101 + row * 82
 			val color = when (item) {
 				App.PHONE -> 0xFF34C759.toInt()
 				App.MESSAGES -> 0xFF0A84FF.toInt()
@@ -161,7 +143,7 @@ class IosPhoneScreen : Screen(Component.literal("Phone")) {
 				App.SETTINGS -> 0xFF636366.toInt()
 				App.HOME -> 0xFF636366.toInt()
 			}
-			graphics.fill(tileX, tileY, tileX + 48, tileY + 48, color)
+			graphics.fill(tileX, tileY, tileX + 46, tileY + 46, color)
 			drawCentered(graphics, when (item) {
 				App.PHONE -> "☎"
 				App.MESSAGES -> "•••"
@@ -169,8 +151,23 @@ class IosPhoneScreen : Screen(Component.literal("Phone")) {
 				App.SNAKE -> "S"
 				App.SETTINGS -> "⚙"
 				App.HOME -> ""
-			}, tileX + 24, tileY + 16, 0xFFFFFFFF.toInt())
-			drawCentered(graphics, item.displayName(), tileX + 24, tileY + 56, 0xFFFFFFFF.toInt())
+			}, tileX + 23, tileY + 15, 0xFFFFFFFF.toInt())
+			drawCentered(graphics, item.displayName(), tileX + 23, tileY + 49, 0xFFFFFFFF.toInt())
+		}
+		graphics.fill(x + 13, y + 348, x + phoneWidth - 13, y + 396, 0xCC0A0D15.toInt())
+		listOf(App.PHONE, App.MESSAGES, App.FACETIME).forEachIndexed { index, item ->
+			val tileX = x + 27 + index * 75
+			val color = when (item) {
+				App.PHONE -> 0xFF34C759.toInt()
+				App.MESSAGES -> 0xFF0A84FF.toInt()
+				else -> 0xFF30D158.toInt()
+			}
+			graphics.fill(tileX, y + 355, tileX + 38, y + 391, color)
+			drawCentered(graphics, when (item) {
+				App.PHONE -> "☎"
+				App.MESSAGES -> "•••"
+				else -> "◉"
+			}, tileX + 19, y + 366, 0xFFFFFFFF.toInt())
 		}
 	}
 
@@ -190,6 +187,23 @@ class IosPhoneScreen : Screen(Component.literal("Phone")) {
 	}
 
 	private fun renderPhone(graphics: GuiGraphics, x: Int, y: Int) {
+		val invite = PhoneRelay.incomingInvite
+		if (invite != null) {
+			graphics.fill(x + 12, y + 31, x + phoneWidth - 12, y + phoneHeight - 5, 0xFF111820.toInt())
+			drawCentered(graphics, invite.from.take(18), x + phoneWidth / 2, y + 88, 0xFFFFFFFF.toInt())
+			drawCentered(graphics, "FaceTime ${if (invite.video) "Video" else "Voice"}", x + phoneWidth / 2, y + 107, 0xFFB7C7E5.toInt())
+			graphics.fill(x + phoneWidth / 2 - 27, y + 150, x + phoneWidth / 2 + 27, y + 204, 0xFF202C3E.toInt())
+			graphics.fill(x + phoneWidth / 2 - 18, y + 157, x + phoneWidth / 2 + 18, y + 193, 0xFF8A9BB3.toInt())
+			graphics.fill(x + phoneWidth / 2 - 8, y + 163, x + phoneWidth / 2 + 8, y + 179, 0xFFD8B18F.toInt())
+			graphics.fill(x + phoneWidth / 2 - 15, y + 180, x + phoneWidth / 2 + 15, y + 191, 0xFF485D7A.toInt())
+			drawCircleButton(graphics, x + 72, y + 330, 22, 0xFFFF453A.toInt(), "×")
+			drawCircleButton(graphics, x + 188, y + 330, 22, 0xFF34C759.toInt(), "✓")
+			drawCentered(graphics, "Decline", x + 72, y + 360, 0xFFFFFFFF.toInt())
+			drawCentered(graphics, "Accept", x + 188, y + 360, 0xFFFFFFFF.toInt())
+			if (alert.isNotEmpty()) drawCentered(graphics, alert.take(38), x + phoneWidth / 2, y + 394, 0xFFFFD60A.toInt())
+			return
+		}
+
 		if (PhonebyfluxVoicechatPlugin.isAvailable) {
 			drawText(graphics, "Friends · ${PhoneRelay.connectionState}", x + 21, y + 83, 0xFFFFFFFF.toInt())
 		} else {
@@ -202,17 +216,6 @@ class IosPhoneScreen : Screen(Component.literal("Phone")) {
 		}
 		if (PhoneRelay.friends.isEmpty()) {
 			drawText(graphics, "Add a friend to start a call.", x + 21, y + 157, 0xFFB7C7E5.toInt())
-		} else if (PhoneRelay.incomingInvite != null) {
-			val invite = PhoneRelay.incomingInvite!!
-			graphics.fill(x + 17, y + 146, x + phoneWidth - 17, y + 250, 0xFFF7F7F7.toInt())
-			graphics.fill(x + 27, y + 156, x + 67, y + 196, 0xFF9B0000.toInt())
-			drawCentered(graphics, "SF", x + 47, y + 170, 0xFFFFFFFF.toInt())
-			drawText(graphics, invite.from.take(16), x + 76, y + 158, 0xFF111111.toInt())
-			drawText(graphics, "FaceTime ${if (invite.video) "Video" else "Voice"}", x + 76, y + 174, 0xFF777777.toInt())
-			drawCentered(graphics, "Decline", x + 76, y + 219, 0xFFFF453A.toInt())
-			drawCentered(graphics, "Accept", x + 184, y + 219, 0xFF34C759.toInt())
-			drawCircleButton(graphics, x + 62, y + 202, 16, 0xFFFF453A.toInt(), "×")
-			drawCircleButton(graphics, x + 170, y + 202, 16, 0xFF34C759.toInt(), "✓")
 		} else {
 			PhoneRelay.friends.take(4).forEachIndexed { index, friend ->
 				val rowY = y + 151 + index * 58
@@ -348,11 +351,11 @@ class IosPhoneScreen : Screen(Component.literal("Phone")) {
 	}
 
 	private fun renderHomeAppIndex(index: Int, x: Int, y: Int, mouseX: Int, mouseY: Int): Boolean {
-		val column = index % 2
-		val row = index / 2
-		val tileX = x + 28 + column * 112
-		val tileY = y + 112 + row * 88
-		return mouseX in tileX..tileX + 54 && mouseY in tileY..tileY + 72
+		val column = index % 4
+		val row = index / 4
+		val tileX = x + 15 + column * 60
+		val tileY = y + 101 + row * 82
+		return mouseX in tileX..tileX + 46 && mouseY in tileY..tileY + 66
 	}
 
 	override fun mouseClicked(mouseButtonEvent: MouseButtonEvent, doubleClick: Boolean): Boolean {
@@ -367,8 +370,8 @@ class IosPhoneScreen : Screen(Component.literal("Phone")) {
 
 		val x = (width - phoneWidth) / 2
 		val y = (height - phoneHeight) / 2
-		val mouseXInt = mouseButtonEvent.x().toInt()
-		val mouseYInt = mouseButtonEvent.y().toInt()
+		val mouseXInt = ((mouseButtonEvent.x() - width / 2.0) / uiScale + width / 2.0).toInt()
+		val mouseYInt = ((mouseButtonEvent.y() - height / 2.0) / uiScale + height / 2.0).toInt()
 		if (app == App.HOME) {
 			val apps = listOf(App.PHONE, App.MESSAGES, App.FACETIME, App.SNAKE, App.SETTINGS)
 			apps.forEachIndexed { index, target ->
@@ -376,6 +379,16 @@ class IosPhoneScreen : Screen(Component.literal("Phone")) {
 					app = target
 					if (target == App.SNAKE) resetSnake()
 					return true
+				}
+			}
+			if (mouseYInt in y + 355..y + 391) {
+				val dockApps = listOf(App.PHONE, App.MESSAGES, App.FACETIME)
+				dockApps.forEachIndexed { index, target ->
+					val tileX = x + 27 + index * 75
+					if (mouseXInt in tileX..tileX + 38) {
+						app = target
+						return true
+					}
 				}
 			}
 		} else {
@@ -386,13 +399,13 @@ class IosPhoneScreen : Screen(Component.literal("Phone")) {
 			}
 			when (app) {
 				App.PHONE -> {
-					if (mouseXInt in x + 20..x + 240 && mouseYInt in y + 108..y + 140) {
+					if (PhoneRelay.incomingInvite == null && mouseXInt in x + 20..x + 240 && mouseYInt in y + 108..y + 140) {
 						inputTarget = InputTarget.FRIEND
 						friendDraft = ""
 						return true
 					}
 					if (PhoneRelay.incomingInvite != null) {
-						if (mouseYInt in y + 198..y + 230 && mouseXInt in x + 20..x + 122) {
+						if (mouseYInt in y + 308..y + 352 && mouseXInt in x + 45..x + 99) {
 							if (PhonebyfluxVoicechatPlugin.isAvailable) {
 								PhoneRelay.acceptIncomingCall()
 								app = App.FACETIME
@@ -401,7 +414,7 @@ class IosPhoneScreen : Screen(Component.literal("Phone")) {
 							}
 							return true
 						}
-						if (mouseYInt in y + 198..y + 230 && mouseXInt in x + 131..x + 240) {
+						if (mouseYInt in y + 308..y + 352 && mouseXInt in x + 161..x + 215) {
 							PhoneRelay.declineIncomingCall()
 							return true
 						}
