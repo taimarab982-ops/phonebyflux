@@ -1,0 +1,57 @@
+{
+	"schemaVersion": 1,
+	"id": "phonebyflux",
+	"version": "${version}",
+	"name": "Phonebyflux",
+	"description": "A client-side social phone for Minecraft.",
+	"authors": [
+		"Me!"
+	],
+	"contact": {
+		"homepage": "https://fabricmc.net/",
+		"sources": "https://github.com/FabricMC/fabric-example-mod"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/phonebyflux/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"main": [
+			{
+				"value": "io.github.flux.phonebyflux.Phonebyflux",
+				"adapter": "kotlin"
+			}
+		],
+		"client": [
+			{
+				"value": "io.github.flux.phonebyflux.client.PhonebyfluxClient",
+				"adapter": "kotlin"
+			}
+		],
+		"voicechat": [
+			"io.github.flux.phonebyflux.client.PhonebyfluxVoicechatPlugin"
+		],
+		"fabric-datagen": [
+			{
+				"value": "io.github.flux.phonebyflux.client.PhonebyfluxDataGenerator",
+				"adapter": "kotlin"
+			}
+		]
+	},
+	"mixins": [
+		{
+			"config": "phonebyflux.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"suggests": {
+		"voicechat": "*",
+		"voicechat_api": "*"
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*",
+		"fabric-language-kotlin": "*"
+	}
+}

@@ -1,0 +1,59 @@
+{
+  "textures": {
+    "front": "phonebyflux:item/flux_phone",
+    "back": "phonebyflux:item/flux_phone_back",
+    "edge": "phonebyflux:item/flux_phone_edge",
+    "particle": "phonebyflux:item/flux_phone"
+  },
+  "elements": [
+    {
+      "from": [2.5, 0, 6.5],
+      "to": [13.5, 16, 9.5],
+      "faces": {
+        "north": {"uv": [8, 4, 56, 60], "texture": "#back"},
+        "south": {"uv": [8, 4, 56, 60], "texture": "#front"},
+        "east": {"uv": [5, 4, 8, 60], "texture": "#edge"},
+        "west": {"uv": [5, 4, 8, 60], "texture": "#edge"},
+        "up": {"uv": [8, 1, 56, 4], "texture": "#edge"},
+        "down": {"uv": [8, 60, 56, 63], "texture": "#edge"}
+      }
+    }
+  ],
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 0, 0],
+      "scale": [0.8, 0.8, 0.8]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 0, 0],
+      "scale": [0.8, 0.8, 0.8]
+    },
+    "thirdperson_righthand": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 2, 1],
+      "scale": [0.6, 0.6, 0.6]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 2, 1],
+      "scale": [0.6, 0.6, 0.6]
+    },
+    "gui": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 0, 0],
+      "scale": [1, 1, 1]
+    },
+    "ground": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 2, 0],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "fixed": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 0, 0],
+      "scale": [0.65, 0.65, 0.65]
+    }
+  }
+}

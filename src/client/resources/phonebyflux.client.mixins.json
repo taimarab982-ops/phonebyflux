@@ -1,0 +1,15 @@
+{
+	"required": true,
+	"package": "io.github.flux.phonebyflux.client.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"PhonePlayerModelMixin",
+		"PhoneItemInHandMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
