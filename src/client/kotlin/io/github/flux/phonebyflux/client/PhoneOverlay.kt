@@ -72,23 +72,32 @@ object PhoneOverlay {
 		graphics.fill(x - 6, y - 4, x + 84, y + 150, color(0xFF9B0000.toInt()))
 		graphics.fill(x - 2, y, x + 80, y + 146, color(0xFF050505.toInt()))
 		graphics.fill(x + 2, y + 4, x + 76, y + 142, color(0xFF111827.toInt()))
-		val index = when {
-			PhoneRelay.incomingInvite != null -> 8
-			PhoneRelay.activeCallId != null && PhoneRelay.activeVideoCall -> 6
-			PhoneRelay.activeCallId != null -> 5
-			else -> 0
+		graphics.fill(x + 4, y + 30, x + 74, y + 140, color(0xFF17243B.toInt()))
+		graphics.fill(x + 27, y + 7, x + 51, y + 11, color(0xFF050609.toInt()))
+		graphics.drawString(Minecraft.getInstance().font, LocalTime.now().format(clockFormat), x + 8, y + 13, color(0xFFFFFFFF.toInt()), false)
+		graphics.drawString(Minecraft.getInstance().font, "5G", x + 56, y + 13, color(0xFFFFFFFF.toInt()), false)
+
+		if (PhoneRelay.activeCallId != null && PhoneRelay.activeVideoCall) {
+			graphics.fill(x + 6, y + 34, x + 72, y + 112, color(0xFF101722.toInt()))
+			PhoneRelay.remotePose?.let { pose ->
+				PhoneSelfieRenderer.renderRemote(graphics, pose, x + 8, y + 36, x + 70, y + 110, 16)
+			}
+			graphics.fill(x + 49, y + 90, x + 70, y + 111, color(0xFF050505.toInt()))
+			PhoneSelfieRenderer.renderLocal(graphics, x + 51, y + 92, x + 68, y + 109, 6)
+		} else if (PhoneRelay.activeCallId != null) {
+			graphics.fill(x + 6, y + 34, x + 72, y + 112, color(0xFF101722.toInt()))
+			graphics.drawString(Minecraft.getInstance().font, PhoneRelay.activeFriend?.take(10).orEmpty(), x + 12, y + 62, color(0xFFFFFFFF.toInt()), false)
+			graphics.drawString(Minecraft.getInstance().font, "Voice call", x + 12, y + 74, color(0xFFB7C7E5.toInt()), false)
+		} else {
+			graphics.fill(x + 7, y + 33, x + 71, y + 34, color(0xFF2A3D57.toInt()))
+			graphics.drawString(Minecraft.getInstance().font, PhoneRelay.connectionState.take(10), x + 8, y + 40, color(0xFFCEE0FF.toInt()), false)
+			graphics.fill(x + 6, y + 52, x + 72, y + 116, color(0xFF243451.toInt()))
+			graphics.drawString(Minecraft.getInstance().font, "FaceTime", x + 10, y + 58, color(0xFFFFFFFF.toInt()), false)
+			graphics.drawString(Minecraft.getInstance().font, "${PhoneRelay.friends.count { it.online }} online", x + 12, y + 72, color(0xFFB7C7E5.toInt()), false)
 		}
-		graphics.blit(
-			Identifier.fromNamespaceAndPath("phonebyflux", "textures/reference/reference_$index.png"),
-			x + 2,
-			y + 4,
-			74,
-			138,
-			0f,
-			0f,
-			1f,
-			1f
-		)
+		graphics.fill(x + 7, y + 119, x + 71, y + 120, color(0xFF60708A.toInt()))
+		val buttonColor = if (PhoneRelay.activeCallId != null) 0xFFFF453A.toInt() else 0xFF34C759.toInt()
+		graphics.fill(x + 26, y + 124, x + 52, y + 136, color(buttonColor))
 		graphics.fill(x + 27, y + 142, x + 51, y + 144, color(0xFFFFFFFF.toInt()))
 	}
 }

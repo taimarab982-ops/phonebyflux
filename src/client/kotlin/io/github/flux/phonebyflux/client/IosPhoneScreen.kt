@@ -62,7 +62,24 @@ class IosPhoneScreen : Screen(Component.literal("Phone")) {
 		graphics.fill(x - 4, y - 4, x + phoneWidth + 4, y + phoneHeight + 4, 0xFF9B0000.toInt())
 		graphics.fill(x, y, x + phoneWidth, y + phoneHeight, 0xFF050505.toInt())
 		graphics.fill(x + 4, y + 4, x + phoneWidth - 4, y + phoneHeight - 4, 0xFF111827.toInt())
-		drawReference(graphics, x + 4, y + 4, phoneWidth - 8, phoneHeight - 8)
+		if (PhoneRelay.activeCallId == null && PhoneRelay.incomingInvite == null) {
+			if (app == App.HOME) {
+				drawReference(graphics, x + 4, y + 4, phoneWidth - 8, phoneHeight - 8)
+			} else {
+				drawWallpaper(graphics, x, y)
+				renderStatusBar(graphics, x, y)
+				renderApp(graphics, x, y)
+			}
+		} else {
+			drawLiveCallWallpaper(graphics, x, y)
+			renderStatusBar(graphics, x, y)
+			if (PhoneRelay.incomingInvite != null) {
+				renderApp(graphics, x, y)
+			} else {
+				app = App.FACETIME
+				renderApp(graphics, x, y)
+			}
+		}
 		graphics.fill(x + phoneWidth / 2 - 26, y + phoneHeight - 18, x + phoneWidth / 2 + 26, y + phoneHeight - 14, 0xFFFFFFFF.toInt())
 	}
 
@@ -104,6 +121,28 @@ class IosPhoneScreen : Screen(Component.literal("Phone")) {
 				val color = if ((row + column) % 3 == 0) 0xFF2A3D57.toInt() else 0xFF1E3150.toInt()
 				graphics.fill(left, top, left + 28, top + 20, color)
 			}
+		}
+	}
+
+	private fun drawLiveCallWallpaper(graphics: GuiGraphics, x: Int, y: Int) {
+		graphics.fill(x + 5, y + 31, x + phoneWidth - 5, y + phoneHeight - 5, 0xFF080B12.toInt())
+		graphics.fill(x + 5, y + 68, x + phoneWidth - 5, y + 326, 0xFF17243B.toInt())
+	}
+
+	private fun renderStatusBar(graphics: GuiGraphics, x: Int, y: Int) {
+		val clock = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"))
+		drawText(graphics, clock, x + 19, y + 15, 0xFFFFFFFF.toInt())
+		drawText(graphics, "VPN", x + phoneWidth - 62, y + 15, 0xFFFFFFFF.toInt())
+		drawText(graphics, "5G", x + phoneWidth - 44, y + 15, 0xFFFFFFFF.toInt())
+		drawText(graphics, "73", x + phoneWidth - 25, y + 15, 0xFFFFFFFF.toInt())
+		graphics.fill(x + phoneWidth / 2 - 52, y + 8, x + phoneWidth / 2 + 52, y + 29, 0xFF050609.toInt())
+		graphics.fill(x + phoneWidth / 2 - 20, y + 11, x + phoneWidth / 2 + 20, y + 16, 0xFF050609.toInt())
+		if (PhoneRelay.activeCallId != null) {
+			val elapsedSeconds = ((System.currentTimeMillis() - PhoneRelay.callStartedAtMillis) / 1000).coerceAtLeast(0)
+			val timer = "%02d:%02d".format(java.util.Locale.ROOT, elapsedSeconds / 60, elapsedSeconds % 60)
+			drawCentered(graphics, timer, x + phoneWidth / 2, y + 17, 0xFF9EFFA8.toInt())
+		} else if (PhoneRelay.incomingInvite != null) {
+			drawCentered(graphics, "CALL", x + phoneWidth / 2, y + 15, 0xFFFF453A.toInt())
 		}
 	}
 
